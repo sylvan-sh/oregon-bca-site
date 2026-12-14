@@ -313,7 +313,7 @@
   }
 
   $(function () {
-    $.getJSON('data/calculator.json').then(init, function () {
+    window.BCA_DATA.then(init, function () { // fetch started in index.html <head>
       $('#errorBox').html('Could not load the calculator data. If you opened this file directly from disk, serve the folder over HTTP instead (for example <code>python3 -m http.server</code>).').prop('hidden', false);
     });
   });
