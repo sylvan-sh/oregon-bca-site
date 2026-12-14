@@ -1,0 +1,381 @@
+/* Mode-Based Benefit-Cost Analysis Calculator
+   Palette: navy #1C355E, teal #097881, aqua #2AD2C9 */
+
+:root {
+  --navy: #1C355E;
+  --teal: #097881;
+  --teal-dark: #075f66;
+  --aqua: #2AD2C9;
+  --aqua-tint: #c9f4f1;
+  --muted: #6c757d;
+  --negative: #b00020;
+}
+
+/* ---------- Base ---------- */
+body {
+  font-family: 'Roboto', Arial, 'Helvetica Neue', sans-serif;
+  color: #212529;
+}
+
+a {
+  color: var(--teal);
+}
+
+a:hover {
+  color: var(--navy);
+}
+
+h3,
+h4 {
+  color: var(--navy);
+}
+
+.note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.neg {
+  color: var(--negative);
+}
+
+.scroll-box {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+/* ---------- Navbar and footer ---------- */
+.bg-blue {
+  background-color: var(--navy);
+  border-bottom: 3px solid var(--aqua);
+}
+
+.navbar-brand {
+  font-size: 1rem;
+}
+
+.footer {
+  background-color: #f5f5f5;
+  padding: 18px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Buttons and form controls ---------- */
+.btn-blue {
+  color: #fff;
+  background-color: var(--teal);
+  border-color: var(--teal);
+}
+
+.btn-blue:hover,
+.btn-blue:focus {
+  color: #fff;
+  background-color: var(--teal-dark);
+  border-color: var(--teal-dark);
+}
+
+.btn-outline-secondary {
+  color: var(--navy);
+  border-color: var(--navy);
+}
+
+.btn-outline-secondary:hover {
+  color: #fff;
+  background-color: var(--navy);
+  border-color: var(--navy);
+}
+
+.form-control:focus {
+  border-color: var(--aqua);
+  box-shadow: 0 0 0 .2rem rgba(42, 210, 201, .3);
+}
+
+.form-text,
+.input-group-text {
+  font-size: 12px;
+}
+
+/* Annual mileage rows: fixed label and unit widths so the rows line up */
+.mileage-group .input-group-text {
+  justify-content: flex-start;
+}
+
+.mileage-group .input-group-prepend .input-group-text {
+  width: 92px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mileage-group .input-group-append .input-group-text {
+  width: 140px;
+}
+
+/* ---------- Section headings and collapsible toggles ---------- */
+.step-title {
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: var(--navy);
+  margin-bottom: .5rem;
+}
+
+.step-title small {
+  font-size: 80%;
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.toggle {
+  display: block;
+  margin-top: 1rem;
+  color: var(--navy);
+  font-weight: bold;
+}
+
+.toggle:hover {
+  color: var(--teal);
+  text-decoration: none;
+}
+
+.toggle::after {
+  content: "";
+  display: inline-block;
+  margin-left: .4em;
+  vertical-align: .2em;
+  border-top: .35em solid var(--teal);
+  border-right: .35em solid transparent;
+  border-left: .35em solid transparent;
+  transition: transform .15s;
+}
+
+.toggle[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+
+.settings h5 {
+  margin-top: 1.25rem;
+  padding-bottom: .25rem;
+  border-bottom: 2px solid var(--aqua);
+  color: var(--navy);
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+/* ---------- Results ---------- */
+.results-text {
+  font-size: 18px;
+}
+
+.result-value {
+  font-weight: bold;
+  color: var(--navy);
+  background: var(--aqua-tint);
+  padding: 0 4px;
+}
+
+.kpi {
+  height: 100%;
+  padding: 10px 4px;
+  text-align: center;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+}
+
+.kpi-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--muted);
+}
+
+.kpi-value {
+  font-size: 22px;
+  font-weight: bold;
+  color: var(--navy);
+}
+
+.table-results {
+  font-size: 14px;
+}
+
+.table-results th {
+  font-size: 13px;
+  vertical-align: bottom;
+}
+
+.table-results thead th {
+  border-bottom: 2px solid var(--aqua);
+}
+
+.table-results .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-results tr.total td {
+  font-weight: bold;
+  border-top: 2px solid var(--navy);
+}
+
+.nowrap-first td:first-child {
+  white-space: nowrap;
+}
+
+/* Share-of-PV bars in the category table */
+.bar-cell {
+  width: 18%;
+  min-width: 80px;
+}
+
+.bar-track {
+  position: relative;
+  height: 14px;
+}
+
+.bar-axis {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--muted);
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  height: 14px;
+  background: var(--navy);
+}
+
+.bar.bar-neg {
+  background: var(--aqua);
+}
+
+/* ---------- Cumulative benefits chart ---------- */
+.cum-chart {
+  position: relative;
+  width: 100%;
+  height: 260px;
+}
+
+.cum-chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.cum-chart .axis-text {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.cum-chart .grid {
+  stroke: #e9ecef;
+  stroke-width: 1;
+}
+
+.cum-chart .zero {
+  stroke: #adb5bd;
+  stroke-width: 1;
+}
+
+.cum-chart .series {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.cum-chart .area {
+  fill: var(--aqua);
+  opacity: .18;
+}
+
+.cum-chart .cost-line {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.cum-chart .cost-label,
+.cum-chart .end-label {
+  font-size: 12px;
+  fill: #212529;
+}
+
+.cum-chart .end-label {
+  font-weight: bold;
+}
+
+.cum-chart .crosshair {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.cum-chart .hover-dot {
+  fill: var(--navy);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.chart-tip {
+  position: absolute;
+  z-index: 5;
+  display: none;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+}
+
+.chart-tip .tip-value {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.chart-tip .tip-label {
+  color: var(--muted);
+}
+
+/* ---------- Responsive and print ---------- */
+@media (min-width: 768px) {
+  .navbar-brand {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .navbar-brand {
+    max-width: calc(100% - 80px);
+    margin-right: 0;
+    white-space: normal;
+  }
+}
+
+@media print {
+  .navbar,
+  .footer,
+  #inputsCol,
+  .no-print {
+    display: none !important;
+  }
+
+  .result-section.collapse {
+    display: block !important;
+  }
+
+  #resultsCol {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+/* ---------- About page ---------- */
+.about-meta {
+  max-width: 560px;
+}

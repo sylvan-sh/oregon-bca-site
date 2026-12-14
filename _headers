@@ -1,0 +1,12 @@
+# Cloudflare Pages headers
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+
+# Data and the workbook change when the workbook is re-exported: revalidate each visit.
+/data/*
+  Cache-Control: public, max-age=0, must-revalidate
+/downloads/*
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Disposition: attachment

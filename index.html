@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Mode-Based Benefit-Cost Analysis Calculator</title>
+  <meta name="description" content="Estimate the benefits, costs and equity impacts of Oregon transportation scenarios by mode: automobile, transit, walking and cycling.">
+  <link rel="canonical" href="https://modebca.org/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231C355E'/%3E%3Cpath d='M6 24 L13 15 L18 19 L26 8' fill='none' stroke='%232AD2C9' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" href="data/calculator.json" as="fetch" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js" integrity="sha384-+sLIOodYLS7CIrQpBjl+C7nPvqq+FbNUBDunl/OZv93DB7Ln/533i8e/mZXLi/P+" crossorigin="anonymous"></script>
+  <script defer src="js/calc.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-md navbar-dark bg-blue">
+    <div class="container">
+      <a class="navbar-brand mr-md-5" href="index.html">Mode-Based Benefit-Cost Analysis Calculator</a>
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarLinks" aria-controls="navbarLinks" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarLinks">
+        <ul class="navbar-nav ml-auto">
+          <li class="nav-item active"><a class="nav-link" href="index.html" aria-current="page">Calculator</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    <section class="card mt-4">
+      <div class="card-body">
+        <h3>Overview</h3>
+        <p>This calculator estimates the benefits of a transportation scenario in Oregon from the change in annual travel it causes by mode: automobile, transit, walking and cycling. It values travel time, safety, vehicle operating costs, emissions, health and noise, discounts them over the analysis period, and compares them with the scenario's present-value net cost. It also reports equity-weighted results by income quintile and one-at-a-time sensitivity tests.</p>
+        <h3>How to use</h3>
+        <p class="mb-0">Enter the annual change in miles for each mode as <em>alternative minus base</em> (a reduction is negative). Results update as you type. Open <strong>Present-value net cost</strong> to enter the scenario's cost, <strong>Core settings</strong> for geography, discount rate and analysis period, and <strong>Advanced settings</strong> to change the timeline, valuation choices, equity settings or sensitivity tests.</p>
+      </div>
+    </section>
+
+    <div class="row mt-4">
+      <!-- Inputs -->
+      <section class="col-lg-5" id="inputsCol">
+        <h3>Calculator</h3>
+        <form class="card card-body" id="bcaForm" novalidate autocomplete="off">
+          <div class="mileage-group">
+            <div class="step-title">Annual mileage change</div>
+            <div class="input-group mb-2">
+              <div class="input-group-prepend"><label class="input-group-text" for="autoVMT">Automobile</label></div>
+              <input type="number" step="any" class="form-control" id="autoVMT" data-key="autoVMT">
+              <div class="input-group-append"><span class="input-group-text">vehicle-miles/yr</span></div>
+            </div>
+            <div class="input-group mb-2">
+              <div class="input-group-prepend"><label class="input-group-text" for="transitPMT">Transit</label></div>
+              <input type="number" step="any" class="form-control" id="transitPMT" data-key="transitPMT">
+              <div class="input-group-append"><span class="input-group-text">passenger-miles/yr</span></div>
+            </div>
+            <div class="input-group mb-2">
+              <div class="input-group-prepend"><label class="input-group-text" for="walkPMT">Walking</label></div>
+              <input type="number" step="any" class="form-control" id="walkPMT" data-key="walkPMT">
+              <div class="input-group-append"><span class="input-group-text">person-miles/yr</span></div>
+            </div>
+            <div class="input-group mb-1">
+              <div class="input-group-prepend"><label class="input-group-text" for="bikePMT">Cycling</label></div>
+              <input type="number" step="any" class="form-control" id="bikePMT" data-key="bikePMT">
+              <div class="input-group-append"><span class="input-group-text">person-miles/yr</span></div>
+            </div>
+            <small class="form-text text-muted">Alternative minus base. Example: a project that removes 100 vehicle-miles a year enters &minus;100.</small>
+          </div>
+
+          <a class="toggle" data-toggle="collapse" href="#costBox" role="button" aria-expanded="false" aria-controls="costBox">Present-value net cost</a>
+          <div class="collapse" id="costBox">
+            <div class="input-group mt-2">
+              <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+              <input type="number" step="any" class="form-control" id="pvCost" data-key="pvCost" aria-label="Total present-value net cost">
+              <div class="input-group-append"><span class="input-group-text"><span class="dollar-year">2024</span>$ PV</span></div>
+            </div>
+            <small class="form-text text-muted">Capital plus operating costs net of residual value, already discounted. Leave at 0 to see benefits only (no benefit-cost ratio).</small>
+          </div>
+
+          <a class="toggle" data-toggle="collapse" href="#coreBox" role="button" aria-expanded="false" aria-controls="coreBox">Core settings</a>
+          <div class="collapse" id="coreBox">
+            <div class="form-row mt-2">
+              <div class="col-sm-6 mb-2">
+                <label class="small mb-0" for="geography">Geography</label>
+                <select class="form-control" id="geography" data-key="geography"></select>
+              </div>
+              <div class="col-sm-6 mb-2">
+                <label class="small mb-0" for="equityRequired">Equity analysis</label>
+                <select class="form-control" id="equityRequired" data-key="equityRequired"><option>Yes</option><option>No</option></select>
+              </div>
+              <div class="col-sm-6 mb-2">
+                <label class="small mb-0" for="discountRate">Real discount rate</label>
+                <div class="input-group">
+                  <input type="number" step="any" class="form-control" id="discountRate" data-key="discountRate" data-scale="100">
+                  <div class="input-group-append"><span class="input-group-text">%</span></div>
+                </div>
+                <small class="form-text text-muted">Framework range 3&ndash;7%.</small>
+              </div>
+              <div class="col-sm-6 mb-2">
+                <label class="small mb-0" for="analysisPeriod">Analysis period</label>
+                <div class="input-group">
+                  <input type="number" step="1" min="1" max="51" class="form-control" id="analysisPeriod" data-key="analysisPeriod">
+                  <div class="input-group-append"><span class="input-group-text">years</span></div>
+                </div>
+                <small class="form-text text-muted">Typically 20&ndash;30; up to 50 when justified.</small>
+              </div>
+            </div>
+          </div>
+
+          <a class="toggle" data-toggle="collapse" href="#advanced" role="button" aria-expanded="false" aria-controls="advanced">Advanced settings</a>
+          <div class="collapse settings" id="advanced">
+            <h5>Timeline</h5>
+            <div class="form-row">
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="startYear">Analysis start year</label>
+                <input type="number" step="1" class="form-control form-control-sm" id="startYear" data-key="startYear">
+              </div>
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="openingYear">Opening year</label>
+                <input type="number" step="1" class="form-control form-control-sm" id="openingYear" data-key="openingYear">
+              </div>
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="realization1">First-year realization (%)</label>
+                <input type="number" step="any" class="form-control form-control-sm" id="realization1" data-key="realization1" data-scale="100">
+              </div>
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="realization2">Second-year realization (%)</label>
+                <input type="number" step="any" class="form-control form-control-sm" id="realization2" data-key="realization2" data-scale="100">
+              </div>
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="realizationFull">Full-effect realization (%)</label>
+                <input type="number" step="any" class="form-control form-control-sm" id="realizationFull" data-key="realizationFull" data-scale="100">
+              </div>
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="growth">Real annual benefit growth (%)</label>
+                <input type="number" step="any" class="form-control form-control-sm" id="growth" data-key="growth" data-scale="100">
+              </div>
+            </div>
+            <small class="form-text text-muted">Benefits start in the opening year. The year stream is fixed at 51 years from the analysis start, as in the workbook.</small>
+
+            <h5>Travel time savings</h5>
+            <div class="form-row">
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="travelScope">Travel scope</label>
+                <select class="form-control form-control-sm" id="travelScope" data-key="travelScope"></select>
+              </div>
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="travelPurpose">Travel purpose</label>
+                <select class="form-control form-control-sm" id="travelPurpose" data-key="travelPurpose"></select>
+              </div>
+            </div>
+            <table class="table table-sm small mb-1">
+              <thead><tr><th>Mode</th><th>Time basis</th><th>Time input (person-hours/yr)</th></tr></thead>
+              <tbody id="timeRows"></tbody>
+            </table>
+            <small class="form-text text-muted">Positive = additional time savings; negative = additional delay. Use additional or direct time only when supported by model output. &ldquo;Direct total time change&rdquo; replaces the mileage-derived time effect.</small>
+
+            <h5>Safety, vehicle operating costs and noise</h5>
+            <div class="form-row">
+              <div class="col-12 mb-2">
+                <label class="small mb-0" for="facilityType">Facility type</label>
+                <select class="form-control form-control-sm" id="facilityType" data-key="facilityType"></select>
+              </div>
+              <div class="col-12 mb-2">
+                <label class="small mb-0" for="vocVehicle">Vehicle operating cost vehicle type</label>
+                <select class="form-control form-control-sm" id="vocVehicle" data-key="vocVehicle"></select>
+              </div>
+              <div class="col-12 mb-2">
+                <label class="small mb-0" for="noiseVehicle">Noise vehicle type</label>
+                <select class="form-control form-control-sm" id="noiseVehicle" data-key="noiseVehicle"></select>
+              </div>
+            </div>
+
+            <h5>Emissions</h5>
+            <div class="form-row">
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="includeCO2">Include CO2e?</label>
+                <select class="form-control form-control-sm" id="includeCO2" data-key="includeCO2"><option>Yes</option><option>No</option></select>
+              </div>
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="sccCase">Social cost of carbon case</label>
+                <select class="form-control form-control-sm" id="sccCase" data-key="sccCase"></select>
+              </div>
+            </div>
+
+            <h5>Equity weighting</h5>
+            <div class="form-row">
+              <div class="col-4 mb-2">
+                <label class="small mb-0" for="elasticityLow">Lower elasticity</label>
+                <input type="number" step="any" class="form-control form-control-sm" id="elasticityLow" data-key="elasticityLow">
+              </div>
+              <div class="col-4 mb-2">
+                <label class="small mb-0" for="elasticity">Primary elasticity</label>
+                <input type="number" step="any" class="form-control form-control-sm" id="elasticity" data-key="elasticity">
+              </div>
+              <div class="col-4 mb-2">
+                <label class="small mb-0" for="elasticityHigh">Higher elasticity</label>
+                <input type="number" step="any" class="form-control form-control-sm" id="elasticityHigh" data-key="elasticityHigh">
+              </div>
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="incomeBasis">Income basis</label>
+                <select class="form-control form-control-sm" id="incomeBasis" data-key="incomeBasis"><option>Calculator default</option><option>Project-specific</option></select>
+              </div>
+              <div class="col-6 mb-2">
+                <label class="small mb-0" for="distribution">Benefit distribution</label>
+                <select class="form-control form-control-sm" id="distribution" data-key="distribution"><option>Equal</option><option>Selected quintile</option></select>
+              </div>
+            </div>
+            <table class="table table-sm small mb-1">
+              <thead><tr><th>Income group</th><th>Project-specific income ($/household/yr)</th><th class="text-center">Selected</th></tr></thead>
+              <tbody id="quintileRows"></tbody>
+            </table>
+            <small class="form-text text-muted">Project-specific incomes are used only when Income basis is &ldquo;Project-specific&rdquo;, and all five are needed. Selected quintiles are used only when the distribution is &ldquo;Selected quintile&rdquo;; benefits are split equally among them.</small>
+
+            <h5>Sensitivity tests</h5>
+            <table class="table table-sm small mb-1">
+              <thead><tr><th>Test</th><th>Include?</th><th>Test value</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><label class="mb-0" for="sensDiscountRate">Discount rate</label></td>
+                  <td><select class="form-control form-control-sm" id="sensDiscount" data-key="sensDiscount" aria-label="Include discount rate test"><option>Yes</option><option>No</option></select></td>
+                  <td><div class="input-group input-group-sm">
+                      <input type="number" step="any" class="form-control" id="sensDiscountRate" data-key="sensDiscountRate" data-scale="100">
+                      <div class="input-group-append"><span class="input-group-text">%</span></div>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><label class="mb-0" for="sensPeriodYears">Analysis period</label></td>
+                  <td><select class="form-control form-control-sm" id="sensPeriod" data-key="sensPeriod" aria-label="Include analysis period test"><option>Yes</option><option>No</option></select></td>
+                  <td><div class="input-group input-group-sm">
+                      <input type="number" step="1" min="1" max="51" class="form-control" id="sensPeriodYears" data-key="sensPeriodYears">
+                      <div class="input-group-append"><span class="input-group-text">years</span></div>
+                  </div></td>
+                </tr>
+                <tr>
+                  <td><label class="mb-0" for="sensAggregateFactor">Aggregate benefits</label></td>
+                  <td><select class="form-control form-control-sm" id="sensAggregate" data-key="sensAggregate" aria-label="Include aggregate benefits test"><option>Yes</option><option>No</option></select></td>
+                  <td><div class="input-group input-group-sm">
+                      <input type="number" step="any" class="form-control" id="sensAggregateFactor" data-key="sensAggregateFactor" data-scale="100">
+                      <div class="input-group-append"><span class="input-group-text">% of base</span></div>
+                  </div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-4 no-print">
+            <button type="button" id="resetBtn" class="btn btn-outline-secondary btn-sm">Reset to defaults</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Results -->
+      <section class="col-lg-7 mt-4 mt-lg-0" id="resultsCol">
+        <h3>Results</h3>
+        <div id="errorBox" class="alert alert-danger" role="alert" hidden></div>
+        <div id="results" class="card card-body">
+          <div class="step-title mb-0">Cumulative total benefits by year <small>(present value, <span class="dollar-year">2024</span>$)</small></div>
+          <div id="cumChart" class="cum-chart" role="img" aria-label="Line chart of cumulative present-value benefits by year"></div>
+          <p class="note mb-3" id="chartNote"></p>
+          <p class="results-text mb-2" id="resSentence"></p>
+          <p class="note mb-0" id="resAssumptions"></p>
+
+          <div class="step-title mt-4">Benefits by category <small>(<span class="dollar-year">2024</span>$)</small></div>
+          <div class="table-responsive">
+            <table class="table table-sm table-results mb-0">
+              <thead><tr><th>Benefit</th><th class="num">Steady-state annual</th><th class="num">First operating year</th><th class="num">Present value</th><th class="bar-cell">Share of PV</th></tr></thead>
+              <tbody id="catRows" class="nowrap-first"></tbody>
+            </table>
+          </div>
+
+          <a class="toggle no-print" data-toggle="collapse" href="#milesBox" role="button" aria-expanded="false" aria-controls="milesBox">Affected miles</a>
+          <div class="collapse result-section" id="milesBox">
+            <h5 class="step-title d-none d-print-block">Affected miles</h5>
+            <div class="table-responsive">
+              <table class="table table-sm table-results"><tbody id="mileRows"></tbody></table>
+            </div>
+          </div>
+
+          <a class="toggle no-print" data-toggle="collapse" href="#equityBox" role="button" aria-expanded="false" aria-controls="equityBox">Equity analysis</a>
+          <div class="collapse result-section" id="equityBox">
+            <h5 class="step-title d-none d-print-block">Equity analysis</h5>
+            <div class="row no-gutters">
+              <div class="col-4 p-1"><div class="kpi"><div class="kpi-label">Equity-weighted PV benefits</div><div class="kpi-value" id="resEqPV"></div></div></div>
+              <div class="col-4 p-1"><div class="kpi"><div class="kpi-label">Equity-weighted NPV</div><div class="kpi-value" id="resEqNPV"></div></div></div>
+              <div class="col-4 p-1"><div class="kpi"><div class="kpi-label">Equity-weighted BCR</div><div class="kpi-value" id="resEqBCR"></div></div></div>
+            </div>
+            <div class="table-responsive mt-2">
+              <table class="table table-sm table-results">
+                <thead><tr><th>Income group</th><th class="num">Avg. income</th><th class="num">Share</th><th class="num">Weight</th><th class="num">Unweighted</th><th class="num">Weighted</th></tr></thead>
+                <tbody id="eqRows" class="nowrap-first"></tbody>
+              </table>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-results">
+                <thead><tr><th>Elasticity case</th><th class="num">Elasticity</th><th class="num">Weighted benefits</th><th class="num">PV costs</th><th class="num">Weighted NPV</th><th class="num">Weighted BCR</th></tr></thead>
+                <tbody id="elastRows"></tbody>
+              </table>
+            </div>
+            <p class="note" id="eqNote"></p>
+          </div>
+
+          <a class="toggle no-print" data-toggle="collapse" href="#sensBox" role="button" aria-expanded="false" aria-controls="sensBox">Sensitivity tests</a>
+          <div class="collapse result-section" id="sensBox">
+            <h5 class="step-title d-none d-print-block">Sensitivity tests</h5>
+            <div class="table-responsive">
+              <table class="table table-sm table-results">
+                <thead><tr><th>Parameter</th><th class="num">Base value</th><th class="num">Test value</th><th class="num">PV benefits</th><th class="num">NPV</th><th class="num">BCR</th><th class="num">NPV change</th></tr></thead>
+                <tbody id="sensRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <a class="toggle no-print" data-toggle="collapse" href="#streamBox" role="button" aria-expanded="false" aria-controls="streamBox">Annual benefit stream</a>
+          <div class="collapse" id="streamBox">
+            <div class="table-responsive scroll-box mt-2">
+              <table class="table table-sm table-results">
+                <thead id="streamHead"></thead>
+                <tbody id="streamRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p class="mb-1">Calculator methodology and default parameters by Jenny H. Liu, Ph.D. and Hyeoncheol Kim, Portland State University, for the Mode-Based Benefit-Cost Analysis Calculator project funded by the ODOT Climate Office.</p>
+      <p class="mb-0">Site created by Sylvan Hoover inspired by <a href="https://github.com/BlinkTagInc/Induced-Travel-Calculator">BlinkTag's Induced Travel Calculator</a>.</p>
+    </div>
+  </footer>
+</body>
+
+</html>
